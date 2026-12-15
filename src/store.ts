@@ -13,15 +13,13 @@ import {
 } from "date-fns";
 import LZString from "lz-string";
 
-export const MAX_GROUPS = 5;
-
 export const GROUP_COLORS = [
 	{ hex: "#8a35de", rgb: "rgb(138, 53, 222)" }, // purple
 	{ hex: "#10a2f5", rgb: "rgb(16, 162, 245)" }, // blue
 	{ hex: "#eb4888", rgb: "rgb(235, 72, 136)" }, // pink
 	{ hex: "#e9bc3f", rgb: "rgb(233, 188, 63)" }, // yellow
 	{ hex: "#24d05a", rgb: "rgb(36, 208, 90)" }, // green
-	// Pro colors (same as above, but with .6 alpha)
+	// Translucent variants of the base colors.
 	{ hex: "#8a35de99", rgb: "rgba(138, 53, 222, 0.6)" },
 	{ hex: "#10a2f599", rgb: "rgba(16, 162, 245, 0.6)" },
 	{ hex: "#eb488899", rgb: "rgba(235, 72, 136, 0.6)" },
@@ -29,7 +27,7 @@ export const GROUP_COLORS = [
 	{ hex: "#24d05a99", rgb: "rgba(36, 208, 90, 0.6)" },
 ];
 
-export const getMaxGroups = (isProUser: boolean) => (isProUser ? 10 : 5);
+export const MAX_GROUPS = GROUP_COLORS.length;
 
 export interface DateRange {
 	start: string;
@@ -52,8 +50,6 @@ interface AppState {
 	eventGroups: EventGroup[];
 	selectedGroupId: string | null;
 	showHelpModal: boolean;
-	licenseKey: string | null;
-	isProUser: boolean;
 	isEmbedMode: boolean;
 	firstDayOfWeek: 0 | 1; // 0 = sunday, 1 = monday
 	theme: Theme;
@@ -63,8 +59,6 @@ interface AppState {
 	setIncludeWeekends: (include: boolean) => void;
 	setShowToday: (show: boolean) => void;
 	setShowHelpModal: (show: boolean) => void;
-	setLicenseKey: (key: string | null) => void;
-	validateLicenseKey: (key: string) => Promise<boolean>;
 	addEventGroup: (name: string) => EventGroup;
 	updateEventGroup: (id: string, name: string) => void;
 	deleteEventGroup: (id: string) => void;
@@ -107,8 +101,6 @@ const getDefaultState = () => {
 export const useStore = create<AppState>((set, get) => ({
 	...getDefaultState(),
 	showHelpModal: false,
-	licenseKey: localStorage.getItem("pocketcal_license") || null,
-	isProUser: false,
 	isEmbedMode: new URLSearchParams(window.location.search).get("embed") === "true",
 	theme: (localStorage.getItem("pocketcal_theme") as Theme) || "system",
 	setTheme: (theme: Theme) => {
@@ -122,49 +114,10 @@ export const useStore = create<AppState>((set, get) => ({
 	setShowToday: (show) => set({ showToday: show }),
 	setShowHelpModal: (show) => set({ showHelpModal: show }),
 
-	setLicenseKey: (key) => {
-		if (key) {
-			localStorage.setItem("pocketcal_license", key);
-		} else {
-			localStorage.removeItem("pocketcal_license");
-		}
-		set({ licenseKey: key });
-	},
-
-	validateLicenseKey: async (key) => {
-		try {
-			if (!key || key.length < 20) return false;
-			const instanceName = `pocketcal-web-${window.navigator.userAgent}-${window.location.hostname}`;
-			const response = await fetch("/.netlify/functions/validate-license", {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({
-					licenseKey: key,
-					action: "activate",
-					instanceName,
-				}),
-			});
-			const data = await response.json();
-			const valid =
-				data.valid ||
-				(data.license_key && data.license_key.status === "active");
-			set({ isProUser: valid });
-			if (valid) {
-				localStorage.setItem("pocketcal_license", key);
-				localStorage.setItem("pocketcal_pro_validated", Date.now().toString());
-			}
-			return valid;
-		} catch (error) {
-			console.error("License validation error:", error);
-			return false;
-		}
-	},
-
 	addEventGroup: (name) => {
 		let newGroup: EventGroup | null = null;
 		set((state) => {
-			const maxGroups = getMaxGroups(state.isProUser);
-			if (state.eventGroups.length >= maxGroups) {
+			if (state.eventGroups.length >= MAX_GROUPS) {
 				return state;
 			}
 

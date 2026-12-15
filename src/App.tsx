@@ -5,20 +5,16 @@ import Sidebar from "./components/Sidebar";
 import Calendar from "./components/Calendar";
 import ChevronIcon from "./components/icons/ChevronIcon";
 import HelpModal from "./components/HelpModal";
-import LicenseModal from "./components/LicenseModal";
 import EmbedModal from "./components/EmbedModal";
 
 function App() {
 	const [isSidebarHidden, setIsSidebarHidden] = useState(false);
-	const [showLicenseModal, setShowLicenseModal] = useState(false);
 	const [showEmbedModal, setShowEmbedModal] = useState(false);
 	const isEmbedMode = useStore((state) => state.isEmbedMode);
 	const getAppStateFromUrl = useStore((state) => state.getAppStateFromUrl);
 	const generateShareableUrl = useStore((state) => state.generateShareableUrl);
 	const showHelpModal = useStore((state) => state.showHelpModal);
 	const setShowHelpModal = useStore((state) => state.setShowHelpModal);
-	const validateLicenseKey = useStore((state) => state.validateLicenseKey);
-	const licenseKey = useStore((state) => state.licenseKey);
 
 	// Select individual state pieces needed for the URL
 	const startDate = useStore((state) => state.startDate);
@@ -49,21 +45,7 @@ function App() {
 	// Load state from URL on initial mount
 	useEffect(() => {
 		getAppStateFromUrl();
-
-		// Check license validity on load (with cache)
-		if (licenseKey) {
-			const lastValidated = localStorage.getItem("pocketcal_pro_validated");
-			const daysSinceValidation = lastValidated
-				? (Date.now() - parseInt(lastValidated)) / (1000 * 60 * 60 * 24)
-				: Infinity;
-			// Re-validate every 7 days
-			if (daysSinceValidation > 7) {
-				validateLicenseKey(licenseKey);
-			} else {
-				useStore.setState({ isProUser: true });
-			}
-		}
-	}, [getAppStateFromUrl, validateLicenseKey, licenseKey]);
+	}, [getAppStateFromUrl]);
 
 	// Update URL whenever relevant state pieces change
 	useEffect(() => {
@@ -135,15 +117,9 @@ function App() {
 			>
 				<ChevronIcon color="var(--icon-color)" />
 			</button>
-			<Sidebar
-				setShowLicenseModal={setShowLicenseModal}
-				setShowEmbedModal={setShowEmbedModal}
-			/>
+			<Sidebar setShowEmbedModal={setShowEmbedModal} />
 			<Calendar />
 			{showHelpModal && <HelpModal onClose={() => setShowHelpModal(false)} />}
-			{showLicenseModal && (
-				<LicenseModal onClose={() => setShowLicenseModal(false)} />
-			)}
 			{showEmbedModal && (
 				<EmbedModal onClose={() => setShowEmbedModal(false)} />
 			)}

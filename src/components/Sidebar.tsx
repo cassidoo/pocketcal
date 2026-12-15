@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useStore, EventGroup, getMaxGroups, Theme } from "../store";
+import { useStore, EventGroup, MAX_GROUPS, Theme } from "../store";
 import { format } from "date-fns";
 import CalIcon from "./icons/CalIcon";
 import PencilIcon from "./icons/PencilIcon";
@@ -15,10 +15,8 @@ import ShareIcon from "./icons/ShareIcon";
 import "./Sidebar.css";
 
 function Sidebar({
-	setShowLicenseModal,
 	setShowEmbedModal,
 }: {
-	setShowLicenseModal: (show: boolean) => void;
 	setShowEmbedModal: (show: boolean) => void;
 }) {
 	const {
@@ -36,13 +34,11 @@ function Sidebar({
 		deleteEventGroup,
 		reorderEventGroups,
 		selectEventGroup,
-		isProUser,
 		firstDayOfWeek,
 		setFirstDayOfWeek,
 		theme,
 		setTheme,
 	} = useStore();
-	const maxGroups = getMaxGroups(isProUser);
 	const [newEventName, setNewEventName] = useState("");
 	const [editingGroup, setEditingGroup] = useState<EventGroup | null>(null);
 	const [draggedGroupId, setDraggedGroupId] = useState<string | null>(null);
@@ -64,7 +60,7 @@ function Sidebar({
 	}, [selectedGroupId, eventGroups, selectEventGroup]);
 
 	const handleAddGroup = () => {
-		if (eventGroups.length < maxGroups) {
+		if (eventGroups.length < MAX_GROUPS) {
 			const newGroup = addEventGroup("New Group");
 			selectEventGroup(newGroup.id);
 		}
@@ -226,68 +222,15 @@ function Sidebar({
 		}
 	};
 
-	const footerGroups = () => {
-		const proButton = (
-			<div className="sidebar-footer-buttons">
-				<button
-					className="footer-button pro-button"
-					onClick={() => setShowLicenseModal(true)}
-					aria-label="Show license modal"
-				>
-					{isProUser ? "Thanks for going Pro!" : "Go Pro"}
-				</button>
-			</div>
-		);
-		const copyAndHelpButtons = (
-			<div className="sidebar-footer-buttons">
-				<button
-					className={`footer-button ${copyState === "copied" ? "copied" : ""}`}
-					onClick={handleCopyUrl}
-					aria-label="Copy URL to clipboard"
-				>
-					<CopyIcon color="var(--icon-color)" />{" "}
-					{copyState === "copied"
-						? "Copied!"
-						: copyState === "error"
-						? "Press Ctrl+C"
-						: "Copy URL"}
-				</button>
-				<button
-					className="footer-button"
-					onClick={() => setShowHelpModal(true)}
-					aria-label="Show instructions"
-				>
-					<HelpIcon color="var(--icon-color)" /> Help
-				</button>
-			</div>
-		);
-		const shareButton = (
-			<div className="sidebar-footer-buttons">
-				<button
-					className="footer-button"
-					onClick={() => setShowEmbedModal(true)}
-					aria-label="Share calendar"
-				>
-					<ShareIcon color="var(--icon-color)" /> Share
-				</button>
-			</div>
-		);
-
-		return isProUser
-			? [copyAndHelpButtons, shareButton, proButton]
-			: [proButton, copyAndHelpButtons, shareButton];
-	};
-
 	return (
 		<div className="sidebar">
 			<h1 className="logo">
-				Pocket<span className="logo-cal">Cal</span>{" "}
-				{isProUser && <span className="pro-badge">Pro</span>}
+				Pocket<span className="logo-cal">Cal</span>
 			</h1>
 
 			<h3>
 				<CalIcon height={20} />
-				Event Groups ({eventGroups.length}/{maxGroups})
+				Event Groups ({eventGroups.length}/{MAX_GROUPS})
 			</h3>
 			<div className="sr-only" aria-live="polite">
 				{reorderAnnouncement}
@@ -404,7 +347,7 @@ function Sidebar({
 				))}
 			</div>
 
-			{eventGroups.length < maxGroups && (
+			{eventGroups.length < MAX_GROUPS && (
 				<button
 					className="add-group-button"
 					onClick={handleAddGroup}
@@ -478,7 +421,36 @@ function Sidebar({
 						? "Couldn't copy automatically. Press Control or Command + C to copy."
 						: ""}
 				</div>
-				{footerGroups()}
+				<div className="sidebar-footer-buttons">
+					<button
+						className={`footer-button ${copyState === "copied" ? "copied" : ""}`}
+						onClick={handleCopyUrl}
+						aria-label="Copy URL to clipboard"
+					>
+						<CopyIcon color="var(--icon-color)" />{" "}
+						{copyState === "copied"
+							? "Copied!"
+							: copyState === "error"
+							? "Press Ctrl+C"
+							: "Copy URL"}
+					</button>
+					<button
+						className="footer-button"
+						onClick={() => setShowHelpModal(true)}
+						aria-label="Show instructions"
+					>
+						<HelpIcon color="var(--icon-color)" /> Help
+					</button>
+				</div>
+				<div className="sidebar-footer-buttons">
+					<button
+						className="footer-button"
+						onClick={() => setShowEmbedModal(true)}
+						aria-label="Share calendar"
+					>
+						<ShareIcon color="var(--icon-color)" /> Share
+					</button>
+				</div>
 			</div>
 		</div>
 	);

@@ -46,9 +46,6 @@
 .modal-content h2 {
 	margin-top: 0;
 	margin-bottom: 4px;
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
 	font-family: var(--font-display);
 	font-size: 1.6rem;
 	font-weight: 600;
@@ -83,6 +80,10 @@
 
 .modal-close:hover {
 	background: var(--bg-active);
+}
+
+.instructions-title-accent {
+	color: var(--accent);
 }
 
 .instructions-content {
@@ -183,58 +184,6 @@ button.btn {
 button.btn:hover {
 	background-color: var(--accent-strong);
 	transform: translateY(-1px);
-}
-
-button.btn[disabled] {
-	opacity: 0.6;
-	cursor: not-allowed;
-	box-shadow: none;
-	transform: none;
-}
-
-.modal-content input[type="text"] {
-	padding: 9px 12px;
-	border: 1px solid var(--border-primary);
-	border-radius: var(--radius-sm);
-	margin-top: 8px;
-	width: 100%;
-	box-sizing: border-box;
-	background-color: var(--bg-input);
-	color: var(--text-input);
-}
-.modal-content input[type="text"]:focus {
-	border-color: var(--accent);
-	outline: none;
-	box-shadow: 0 0 0 3px var(--accent-focus);
-}
-
-.error-message {
-	color: #e2356b;
-	margin-top: 8px;
-	font-size: 14px;
-	text-align: center;
-}
-
-[data-theme="dark"] .error-message {
-	color: #ff7aa8;
-}
-
-.license-actions {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	margin-top: 8px;
-}
-
-p.pro-description span {
-	color: var(--accent-strong);
-	font-weight: 700;
-}
-
-p.license-active {
-	display: flex;
-	justify-content: center;
-	gap: 8px;
 }
 
 pre.copy-text-embed {

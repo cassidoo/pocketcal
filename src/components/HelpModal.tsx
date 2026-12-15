@@ -19,14 +19,13 @@ const HelpModal: React.FC<HelpModalProps> = ({ onClose }) => {
 					<XIcon color="var(--icon-color)" />
 				</button>
 				<h2>
-					Pocket<span>Cal</span> Instructions
+					Pocket<span className="instructions-title-accent">Cal</span> Instructions
 				</h2>
 				<div className="instructions-content">
 					<h3>Features</h3>
 					<ul>
 						<li>
-							Create up to {MAX_GROUPS} event groups with different colors (or
-							up to 10 with Pro)
+							Create up to {MAX_GROUPS} event groups with different colors
 						</li>
 						<li>Your data is saved locally in the URL</li>
 						<li>Share your calendar with others by sharing the URL</li>
